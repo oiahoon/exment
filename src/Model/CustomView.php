@@ -990,6 +990,28 @@ class CustomView extends ModelBase implements Interfaces\TemplateImporterInterfa
     }
 
 
+    /**
+     * Get select options for the "series" column of a multi-series chart.
+     * Only aggregate views have group-by columns to split into series; each
+     * group-by column is offered with the same "0_{id}" key the chart pivot uses.
+     *
+     * @return array<array{id: string, text: string|null}>
+     */
+    // @phpstan-ignore-next-line
+    public function getChartSeriesSelectOptions(): array
+    {
+        $options = [];
+        if ($this->view_kind_type != ViewKindType::AGGREGATE) {
+            return $options;
+        }
+        foreach ($this->custom_view_columns_cache as $custom_view_column) {
+            $option = $this->getSelectColumn(ViewKindType::DEFAULT, $custom_view_column);
+            $options[] = ['id' => $option['id'], 'text' => $option['text']];
+        }
+        return $options;
+    }
+
+
     // @phpstan-ignore-next-line
     protected function setViewColumnsOptions(&$options, $view_kind_type, $custom_view_column, ?bool $is_number)
     {

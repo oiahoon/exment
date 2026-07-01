@@ -65,6 +65,10 @@ class Bootstrap
         static::setCssJsList([
             'vendor/exment/validation/jquery.validate.js',
             'vendor/exment/chartjs/chart.min.js',
+            'vendor/exment/echarts/echarts.min.js',
+            // ECharts extensions (must load AFTER echarts core; they register extra series types)
+            'vendor/exment/echarts/echarts-liquidfill.min.js', // liquidFill gauge
+            'vendor/exment/echarts/echarts-wordcloud.min.js',  // wordCloud
             'vendor/exment/codemirror/codemirror.js',
             'vendor/exment/codemirror/mode/htmlmixed/htmlmixed.js',
             'vendor/exment/codemirror/mode/xml/xml.js',

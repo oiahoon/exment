@@ -10,7 +10,13 @@
         <div class="box-tools pull-right">
                 @if(isset($suuid))
                 @foreach($icons as $icon)
-                @if(isset($icon['link']))
+                @if(isset($icon['widget']) && $icon['widget'] === 'ai-chat')
+                <button class="btn btn-box-tool exment-ai-chat-trigger"
+                    data-box-title="{{ $icon['box_title'] ?? '' }}"
+                    data-toggle="tooltip" data-placement="left" title="{{ $icon['tooltip'] }}">
+                    <i class="fa {{ $icon['icon'] }} text-primary"></i>
+                </button>
+                @elseif(isset($icon['link']))
                 <a class="btn btn-box-tool" href="{{$icon['link']}}" data-toggle="tooltip"  data-placement="left" title="{{$icon['tooltip']}}"><i class="fa {{$icon['icon']}}"></i></a>
                 @else
                 <button class="btn btn-box-tool" data-exment-widget="{{$icon['widget']}}" data-toggle="tooltip"  data-placement="left" title="{{$icon['tooltip']}}"><i class="fa {{$icon['icon']}}"></i></button>

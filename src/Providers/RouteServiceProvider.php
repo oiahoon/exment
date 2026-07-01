@@ -69,6 +69,8 @@ class RouteServiceProvider extends ServiceProvider
             $router->post("dashboard/{id}/sendShares", 'DashboardController@sendShares');
             $router->resource('dashboardbox', 'DashboardBoxController');
 
+            $router->resource('ai_prompt_template', 'AiPromptTemplateController');
+
             $router->resource('auth/logs', 'LogController', ['except' => ['create', 'edit']]);
             $router->post('auth/logs/setting', 'LogController@postSetting');
             $router->resource('auth/menu', 'MenuController', ['except' => ['create']]);
@@ -278,6 +280,12 @@ class RouteServiceProvider extends ServiceProvider
             $router->get("webapi/{tableKey}/filter-value", 'ApiTableController@getFilterValue');
             $router->get("webapi/{tableKey}/operation-update-type", 'ApiTableController@getOperationUpdateType');
             $router->get("webapi/{tableKey}/operation-filter-value", 'ApiTableController@getOperationFilterValue');
+
+            // AI per-chart analysis & chart creation
+            $router->post('webapi/ai-chat', 'AiChatController@chat');
+            $router->post('webapi/ai-chart-create', 'AiChatController@createChart');
+            // AI prompt-template test (preview a draft prompt before activating)
+            $router->post('webapi/ai-prompt-test', 'AiPromptTemplateController@test');
         });
     }
 

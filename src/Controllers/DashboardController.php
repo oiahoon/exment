@@ -234,6 +234,19 @@ class DashboardController extends AdminControllerBase
         }
 EOT;
         Admin::script($script);
+
+        // Inject AI per-chart analysis widget (opened by the ✨ button on a chart box)
+        if (isset($this->dashboard)) {
+            $content->row(
+                view('exment::dashboard.ai-chat-dialog', [
+                    'dashboard_id' => (int) $this->dashboard->id,
+                    // Gate the "➕ add chart" affordance: only users who can edit this
+                    // dashboard may create boxes (backend also enforces this).
+                    'can_edit'     => $this->dashboard->hasEditPermission(),
+                ])->render()
+            );
+        }
+
         return $content;
     }
 
@@ -393,6 +406,16 @@ EOT;
                 if ($has_role) {
                     $icons = array_prepend($icons, ['link' => admin_url('dashboardbox/'.$id.'/edit'), 'icon' => 'fa-cog', 'tooltip' => trans('admin.edit')]);
                     $icons[] = ['widget' => 'delete', 'icon' => 'fa-trash', 'tooltip' => trans('admin.delete')];
+                }
+
+                // Add AI button for chart boxes (analysed by box suuid on the client)
+                if (isset($dashboard_box) && $dashboard_box->dashboard_box_type === DashboardBoxType::CHART) {
+                    array_unshift($icons, [
+                        'widget'    => 'ai-chat',
+                        'icon'      => 'fa-magic',
+                        'tooltip'   => '✨ ' . exmtrans('dashboard.ai_chat.ask_ai'),
+                        'box_title' => (string) ($dashboard_box->dashboard_box_view_name ?? ''),
+                    ]);
                 }
 
                 // set column. use grid system

@@ -290,6 +290,14 @@ class DashboardBoxController extends AdminControllerBase
         }
         // get custom views
         $custom_view = CustomView::getEloquent($id);
+        if (!isset($custom_view)) {
+            return [];
+        }
+
+        // series column list (for multi-series charts) = the view's group-by columns
+        if ($axis_type == 'series') {
+            return $custom_view->getChartSeriesSelectOptions();
+        }
 
         return $custom_view->getViewColumnsSelectOptions($axis_type == 'y');
     }

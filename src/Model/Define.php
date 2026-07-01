@@ -290,6 +290,10 @@ class Define
             'uri' => 'login_setting',
             'icon' => 'fa-sign-in',
         ],
+        'ai_prompt_template' => [
+            'uri' => 'ai_prompt_template',
+            'icon' => 'fa-magic',
+        ],
     ];
 
     public const CUSTOM_COLUMN_AVAILABLE_CHARACTERS = [

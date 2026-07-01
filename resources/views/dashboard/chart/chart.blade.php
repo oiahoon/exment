@@ -10,6 +10,7 @@
             data: {
                 labels: {!! $chart_labels !!},
                 datasets: [{
+                    label: {!! json_encode($chart_axisy ?? '') !!},
                     data: {!! $chart_data !!},
                     @if($chart_type != 'line')
                     backgroundColor: {!! $chart_color !!},

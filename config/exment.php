@@ -1201,4 +1201,88 @@ return [
     |
     */
     'api_max_rate_limit' => env('EXMENT_API_MAX_RATE_LIMIT', 60),
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI / LLM Configuration (provider-aware, OpenAI-compatible)
+    |--------------------------------------------------------------------------
+    |
+    | Settings for the per-chart AI feature ("✨ Ask AI" on a chart box): analysis,
+    | chart-appropriateness review, and chart suggestion/creation.
+    | Switch provider with AI_PROVIDER in .env ('groq' | 'gemini'). Both expose
+    | an OpenAI-compatible /chat/completions endpoint, so AiChatService stays the
+    | same. Access via config('exment.ai.*') (e.g. config('exment.ai.api_key')).
+    |
+    */
+    'ai' => (function () {
+        $provider = strtolower((string) env('AI_PROVIDER', 'groq'));
+
+        $providers = [
+            'groq' => [
+                'api_key'  => env('OPENAI_API_KEY', ''),
+                'base_url' => env('OPENAI_BASE_URL', 'https://api.groq.com/openai/v1'),
+                'model'    => env('OPENAI_MODEL', 'llama-3.3-70b-versatile'),
+            ],
+            'gemini' => [
+                'api_key'  => env('GEMINI_API_KEY', ''),
+                'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta/openai'),
+                'model'    => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+            ],
+        ];
+
+        $active = $providers[$provider] ?? $providers['groq'];
+
+        return [
+            'provider' => $provider,
+            'api_key'  => $active['api_key'],
+            'base_url' => $active['base_url'],
+            'model'    => $active['model'],
+            'timeout'  => (int) env('AI_TIMEOUT', 30),
+
+            // Rate limiting: max requests per user per hour (rolling window)
+            'rate_limit' => (int) env('AI_RATE_LIMIT', 30),
+
+            // Daily token budget per user (0 = unlimited). Once a user's accumulated
+            // total_tokens for the day reaches this cap, further requests are blocked
+            // (429) until the next day. Caps cost even when many small requests each
+            // stay under the per-hour request limit.
+            'daily_token_budget' => (int) env('AI_DAILY_TOKEN_BUDGET', 0),
+
+            // Max aggregated data rows sent to the LLM for the focused chart (token guard)
+            'max_data_rows' => (int) env('AI_MAX_DATA_ROWS', 50),
+
+            // Max number of views listed in the chart-suggestion context (token guard)
+            'max_context_views' => (int) env('AI_MAX_CONTEXT_VIEWS', 40),
+
+            // Cache TTL (seconds) for the per-user chartable-view catalogue (0 = no cache)
+            'catalogue_cache_ttl' => (int) env('AI_CATALOGUE_CACHE_TTL', 300),
+
+            // Cache TTL (seconds) for a full chat answer keyed by (user + chart + prompt +
+            // history). An identical repeat within this window is served from cache with NO
+            // LLM call — protects the provider quota during testing/demo. 0 = no cache.
+            'chat_cache_ttl' => (int) env('AI_CHAT_CACHE_TTL', 300),
+
+            // Log token usage to Laravel logs
+            'log_usage' => (bool) env('AI_LOG_USAGE', true),
+
+            // Column-name patterns that mark data as sensitive before it is sent to the LLM.
+            // Matched per-WORD against the (tokenised) column name — see
+            // AiChatService::isSensitiveColumn. A match on the Y (metric) column withholds
+            // the whole chart; a match on the X (category) column anonymises its labels.
+            // Personal-name patterns mainly trigger X-axis anonymisation, not blocking, so
+            // "sales by customer" still analyses fine with identities hidden. Tune per site.
+            'sensitive_patterns' => [
+                // credentials / secrets
+                'password', 'passwd', 'secret', 'token', 'api_key', 'apikey',
+                // financial
+                'credit', 'card', 'bank', 'ssn',
+                // contact / identifiers
+                'email', 'phone', 'tel', 'address', 'dob', 'birth',
+                // personal names
+                'name', 'fullname', 'firstname', 'lastname', 'username', 'customer',
+                // Vietnamese
+                'matkhau', 'baomat', 'sodienthoai', 'diachi', 'hoten', 'hovaten', 'khachhang',
+            ],
+        ];
+    })(),
 ];
